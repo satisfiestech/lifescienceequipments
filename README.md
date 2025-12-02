@@ -1,5 +1,5 @@
 # Lifescience Equipments Website
-
+url https://lifescienceequipments.vercel.app/
 A modern React/TypeScript webapp for a laboratory equipment and chemicals supplier, built with Vite and Supabase.
 
 ## Features
@@ -116,6 +116,7 @@ The application uses a PostgreSQL database with the following main table:
    ```bash
    npm run build
    ```
+   
 
 2. Deploy the `dist` folder to your hosting provider (Vercel, Netlify, etc.)
 
