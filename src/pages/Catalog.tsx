@@ -8,6 +8,16 @@ const Catalog = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'ALL'>('ALL');
+  const [showQuoteModal, setShowQuoteModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [quoteForm, setQuoteForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+    quantity: 1,
+    message: ''
+  });
 
   useEffect(() => {
     fetchProducts();
@@ -28,6 +38,32 @@ const Catalog = () => {
       setProducts([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleQuoteRequest = (product: Product) => {
+    setSelectedProduct(product);
+    setShowQuoteModal(true);
+  };
+
+  const submitQuoteRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const { error } = await supabase
+        .from('quote_requests')
+        .insert([{
+          ...quoteForm,
+          product_id: selectedProduct?.id
+        }]);
+      
+      if (error) throw error;
+      
+      alert('Quote request submitted successfully! We will contact you soon.');
+      setShowQuoteModal(false);
+      setQuoteForm({ name: '', email: '', phone: '', company: '', quantity: 1, message: '' });
+    } catch (error) {
+      console.error('Error submitting quote request:', error);
+      alert('Error submitting quote request. Please try again.');
     }
   };
 
@@ -118,13 +154,83 @@ const Catalog = () => {
                 <p className="text-sm text-gray-500 mb-3 line-clamp-2">{product.description}</p>
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-bold text-gray-900">₹{product.price.toLocaleString()}</span>
-                  <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm">
-                    Inquire
+                  <button 
+                    onClick={() => handleQuoteRequest(product)}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                  >
+                    Get Quote
                   </button>
                 </div>
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Quote Modal */}
+      {showQuoteModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold mb-4">Request Quote: {selectedProduct?.name}</h3>
+            <form onSubmit={submitQuoteRequest} className="space-y-4">
+              <input
+                type="text"
+                placeholder="Full Name *"
+                required
+                value={quoteForm.name}
+                onChange={(e) => setQuoteForm({...quoteForm, name: e.target.value})}
+                className="w-full p-2 border rounded"
+              />
+              <input
+                type="email"
+                placeholder="Email *"
+                required
+                value={quoteForm.email}
+                onChange={(e) => setQuoteForm({...quoteForm, email: e.target.value})}
+                className="w-full p-2 border rounded"
+              />
+              <input
+                type="tel"
+                placeholder="Phone"
+                value={quoteForm.phone}
+                onChange={(e) => setQuoteForm({...quoteForm, phone: e.target.value})}
+                className="w-full p-2 border rounded"
+              />
+              <input
+                type="text"
+                placeholder="Company"
+                value={quoteForm.company}
+                onChange={(e) => setQuoteForm({...quoteForm, company: e.target.value})}
+                className="w-full p-2 border rounded"
+              />
+              <input
+                type="number"
+                placeholder="Quantity"
+                min="1"
+                value={quoteForm.quantity}
+                onChange={(e) => setQuoteForm({...quoteForm, quantity: parseInt(e.target.value)})}
+                className="w-full p-2 border rounded"
+              />
+              <textarea
+                placeholder="Additional requirements..."
+                value={quoteForm.message}
+                onChange={(e) => setQuoteForm({...quoteForm, message: e.target.value})}
+                className="w-full p-2 border rounded h-20"
+              />
+              <div className="flex gap-2">
+                <button type="submit" className="flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+                  Submit Request
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => setShowQuoteModal(false)}
+                  className="flex-1 bg-gray-300 text-gray-700 py-2 rounded hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

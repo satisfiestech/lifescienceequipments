@@ -54,3 +54,43 @@ CREATE POLICY "Allow read access to products" ON products
 -- Create policy to allow insert/update/delete for authenticated users (optional)
 -- CREATE POLICY "Allow full access to authenticated users" ON products
 --     FOR ALL USING (auth.role() = 'authenticated');
+
+-- Create contact inquiries table
+CREATE TABLE contact_inquiries (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(20),
+  company VARCHAR(255),
+  message TEXT NOT NULL,
+  status VARCHAR(20) DEFAULT 'new' CHECK (status IN ('new', 'in_progress', 'resolved')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create quote requests table
+CREATE TABLE quote_requests (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(20),
+  company VARCHAR(255),
+  product_id UUID REFERENCES products(id),
+  quantity INTEGER DEFAULT 1,
+  message TEXT,
+  status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending', 'quoted', 'accepted', 'rejected')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create indexes
+CREATE INDEX idx_contact_inquiries_status ON contact_inquiries(status);
+CREATE INDEX idx_contact_inquiries_created_at ON contact_inquiries(created_at);
+CREATE INDEX idx_quote_requests_status ON quote_requests(status);
+CREATE INDEX idx_quote_requests_product_id ON quote_requests(product_id);
+
+-- Enable RLS
+ALTER TABLE contact_inquiries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE quote_requests ENABLE ROW LEVEL SECURITY;
+
+-- Allow insert for all users (forms)
+CREATE POLICY "Allow insert contact inquiries" ON contact_inquiries FOR INSERT WITH CHECK (true);
+CREATE POLICY "Allow insert quote requests" ON quote_requests FOR INSERT WITH CHECK (true);
