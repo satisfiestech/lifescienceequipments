@@ -1,5 +1,6 @@
 # Lifescience Equipments Website
-url https://lifescienceequipments.vercel.app/
+https://lifescienceequipments.vercel.app/
+
 A modern React/TypeScript webapp for a laboratory equipment and chemicals supplier, built with Vite and Supabase.
 
 ## Features
